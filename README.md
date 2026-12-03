@@ -1,14 +1,25 @@
-# Utkarsh - page code
+# Utkarsh (React + Express + MongoDB)
 
-- html/ : 7 standalone pages. Open any file in a browser.
-- react/ : React (Vite) version.
+Prerequisite: MongoDB must be running (local install or a free MongoDB Atlas cluster).
 
-Run the React version:
+Open TWO terminals.
 
-    cd react
-    npm create vite@latest . -- --template react   (choose 'Ignore files' if asked)
-    npm install
-    npm run dev
+Terminal 1 (backend):
+  cd server
+  npm install
+  npm start
 
-Then replace the generated src/ files with the ones in this folder's src/.
-Pages: TeacherLogin, TeacherHome, TeacherClassroom, TeacherNGO, AdminLogin, AdminDashboard, AdminVerification.
+Terminal 2 (frontend):
+  cd client
+  npm install
+  npm run dev
+
+Then open http://localhost:5173
+
+Demo logins (created automatically on first run):
+  Teacher Login         ->  teacher1 / teacher123
+  Administration Login  ->  admin1  / admin123
+
+Using MongoDB Atlas? Set MONGO_URI before npm start:
+  Mac/Linux:           MONGO_URI="your-connection-string" npm start
+  Windows PowerShell:  $env:MONGO_URI="your-connection-string"; npm start
