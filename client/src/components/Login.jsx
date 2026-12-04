@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import LogoMark, { SunriseIcon } from './Logo.jsx';
 
 function Login({ onLogin }) {
   const [role, setRole] = useState('teacher'); // 'teacher' or 'administration'
@@ -38,8 +39,9 @@ function Login({ onLogin }) {
     <div className="auth">
       {/* Left: brand panel (hidden on small screens) */}
       <aside className="auth-aside">
+        <SunriseIcon className="aside-art" size={420} strokeWidth={10} />
         <div className="logo">
-          <span className="logo-mark">U</span>
+          <LogoMark />
           <span className="logo-text">Utkarsh</span>
         </div>
         <div className="aside-copy">
@@ -52,7 +54,7 @@ function Login({ onLogin }) {
       <main className="auth-main">
         <div className="auth-card">
           <div className="logo logo-mobile">
-            <span className="logo-mark">U</span>
+            <LogoMark />
             <span className="logo-text">Utkarsh</span>
           </div>
 

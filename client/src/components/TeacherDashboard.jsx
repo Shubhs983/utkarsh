@@ -1,3 +1,5 @@
+import LogoMark from './Logo.jsx';
+
 // Teacher dashboard - TEMPLATE 1: dark sidebar + top bar + content area.
 // Content is intentionally empty. Add your sections inside the "t-content" area later.
 function TeacherDashboard({ user, onLogout }) {
@@ -7,7 +9,7 @@ function TeacherDashboard({ user, onLogout }) {
     <div className="t-layout">
       <aside className="t-sidebar">
         <div className="t-logo">
-          <span className="logo-mark">U</span>
+          <LogoMark />
           <span className="logo-text">Utkarsh</span>
         </div>
 
@@ -33,7 +35,7 @@ function TeacherDashboard({ user, onLogout }) {
             <p className="crumbs">Home / Dashboard</p>
           </div>
           <div className="user-chip">
-            <span className="avatar teal">{initial}</span>
+            <span className="avatar pink">{initial}</span>
             <div className="user-info">
               <strong>{user.username}</strong>
               <small>Teacher</small>
@@ -44,7 +46,7 @@ function TeacherDashboard({ user, onLogout }) {
 
         <main className="t-content">
           <div className="empty-card">
-            <div className="empty-icon teal">
+            <div className="empty-icon pink">
               <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                 <rect x="3" y="3" width="18" height="18" rx="3" />
                 <path d="M3 9h18M9 21V9" />
