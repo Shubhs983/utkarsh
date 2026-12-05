@@ -7,13 +7,15 @@ const seedDemoUsers = require('./seed');
 // Each API route lives in its own file inside /routes
 const loginRoute = require('./routes/login');
 const meRoute = require('./routes/me');
+const adminMapRoute = require('./routes/adminMap');
 
 const app = express();
 app.use(express.json());
 
 // ---------- API ROUTES ----------
-app.use('/api/login', loginRoute); // POST /api/login
-app.use('/api/me', meRoute);       // GET  /api/me
+app.use('/api/login', loginRoute);         // POST /api/login
+app.use('/api/me', meRoute);               // GET  /api/me
+app.use('/api/admin/map', adminMapRoute);  // GET  /api/admin/map
 
 // ---------- START ----------
 mongoose

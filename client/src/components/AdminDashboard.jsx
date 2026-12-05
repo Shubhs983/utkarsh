@@ -1,9 +1,23 @@
+import { useState, useEffect } from 'react';
 import LogoMark from './Logo.jsx';
+import DistrictMap from './DistrictMap.jsx';
 
 // Administration dashboard - TEMPLATE 2: top navbar + gradient header band + overlapping content card.
-// Content is intentionally empty. Add your sections inside the "a-content" area later.
+// It shows the map of the district that belongs to the logged-in admin.
 function AdminDashboard({ user, onLogout }) {
   const initial = user.username.charAt(0).toUpperCase();
+
+  const [mapInfo, setMapInfo] = useState(null); // { district, state, center, zoom }
+  const [error, setError] = useState('');
+
+  // Ask the backend which district this admin manages (runs once when the dashboard opens)
+  useEffect(() => {
+    const token = localStorage.getItem('token');
+    fetch('/api/admin/map', { headers: { Authorization: `Bearer ${token}` } })
+      .then((res) => (res.ok ? res.json() : Promise.reject()))
+      .then((data) => setMapInfo(data))
+      .catch(() => setError('Could not load the district map.'));
+  }, []);
 
   return (
     <div className="a-layout">
@@ -26,20 +40,27 @@ function AdminDashboard({ user, onLogout }) {
       <section className="a-hero">
         <div className="a-hero-inner">
           <h1>Administration Dashboard</h1>
-          <p>Overview and management</p>
+          <p>{mapInfo ? `${mapInfo.district}, ${mapInfo.state}` : 'Overview and management'}</p>
         </div>
       </section>
 
       <main className="a-content">
-        <div className="empty-card">
-          <div className="empty-icon orchid">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="3" y="3" width="18" height="18" rx="3" />
-              <path d="M3 9h18M9 21V9" />
-            </svg>
+        <div className="map-card">
+          <div className="map-card-head">
+            <h4>District map</h4>
+            {mapInfo && <span>{mapInfo.district}</span>}
           </div>
-          <h4>Nothing here yet</h4>
-          <p>Administration content will be added here.</p>
+
+          {error && <p className="map-status error-text">{error}</p>}
+          {!error && !mapInfo && <p className="map-status">Loading map...</p>}
+          {mapInfo && (
+            <DistrictMap
+              key={mapInfo.district}
+              center={mapInfo.center}
+              zoom={mapInfo.zoom}
+              boundary={mapInfo.boundary}
+            />
+          )}
         </div>
       </main>
     </div>

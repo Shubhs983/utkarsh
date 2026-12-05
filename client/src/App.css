@@ -220,3 +220,25 @@ h1, h2, h3, h4, p { margin: 0; }
   .a-hero { padding: 32px 16px 80px; }
   .a-content { padding: 0 16px 32px; }
 }
+
+/* =====================================================
+   DISTRICT MAP (admin dashboard)
+   ===================================================== */
+.map-card {
+  background: var(--white); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: var(--shadow); overflow: hidden; isolation: isolate;
+}
+.map-card-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 16px 20px; border-bottom: 1px solid var(--line);
+}
+.map-card-head h4 { font-size: 16px; font-weight: 600; color: var(--plum); }
+.map-card-head span { font-size: 13px; color: var(--muted); }
+/* z-index keeps the map's own layers from covering the sticky navbar */
+.district-map { height: 540px; width: 100%; position: relative; z-index: 0; }
+.map-status { padding: 64px 24px; text-align: center; color: var(--muted); font-size: 14px; }
+.map-status.error-text { color: var(--danger); }
+
+@media (max-width: 700px) {
+  .district-map { height: 420px; }
+}

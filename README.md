@@ -11,27 +11,21 @@ Terminal 1 (backend):
 
 Terminal 2 (frontend):
   cd client
-  npm install
+  npm install          (needed once more now: Leaflet map libraries were added)
   npm run dev
 
 Then open http://localhost:5173
 
-MongoDB database "utkarsh" has two separate collections:
+MongoDB database "utkarsh" collections:
   teachers         -> used by Teacher login
-  administrators   -> used by Administration login
+  administrators   -> used by Administration login (each admin has a district + map centre)
+  schools          -> schools, each linked to one administrator through the "admin" field
 
-Demo logins (created automatically on first run, only if the collection is empty):
+Demo logins (created automatically on first run):
   Teacher Login         ->  teacher1 / teacher123
-  Administration Login  ->  admin1  / admin123
+  Administration Login  ->  admin1  / admin123   (district: Bengaluru Urban)
 
-Server folder layout:
-  server.js                  main file (connects everything)
-  config.js                  settings
-  seed.js                    demo accounts
-  models/                    Teacher.js, Administrator.js (collections)
-  routes/                    login.js (POST /api/login), me.js (GET /api/me)
-  middleware/requireLogin.js checks the login token
-
-Using MongoDB Atlas? Set MONGO_URI before npm start:
-  Mac/Linux:           MONGO_URI="your-connection-string" npm start
-  Windows PowerShell:  $env:MONGO_URI="your-connection-string"; npm start
+API routes (server/routes):
+  POST /api/login        login.js
+  GET  /api/me           me.js
+  GET  /api/admin/map    adminMap.js   (admin only)
