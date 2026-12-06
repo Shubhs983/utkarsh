@@ -8,14 +8,16 @@ const seedDemoUsers = require('./seed');
 const loginRoute = require('./routes/login');
 const meRoute = require('./routes/me');
 const adminMapRoute = require('./routes/adminMap');
+const adminSchoolsRoute = require('./routes/adminSchools');
 
 const app = express();
 app.use(express.json());
 
 // ---------- API ROUTES ----------
-app.use('/api/login', loginRoute);         // POST /api/login
-app.use('/api/me', meRoute);               // GET  /api/me
-app.use('/api/admin/map', adminMapRoute);  // GET  /api/admin/map
+app.use('/api/login', loginRoute);               // POST /api/login
+app.use('/api/me', meRoute);                     // GET  /api/me
+app.use('/api/admin/map', adminMapRoute);        // GET  /api/admin/map
+app.use('/api/admin/schools', adminSchoolsRoute); // GET  /api/admin/schools
 
 // ---------- START ----------
 mongoose

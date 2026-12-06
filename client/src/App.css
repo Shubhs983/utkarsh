@@ -195,7 +195,7 @@ h1, h2, h3, h4, p { margin: 0; }
   background: var(--orchid-soft); color: var(--purple);
 }
 .a-hero {
-  position: relative; overflow: hidden; color: #fff; padding: 44px 40px 96px;
+  position: relative; overflow: hidden; color: #fff; padding: 44px 40px 40px;
   background: linear-gradient(120deg, var(--plum-deep), var(--plum) 40%, var(--purple));
 }
 .a-hero::after {
@@ -205,7 +205,7 @@ h1, h2, h3, h4, p { margin: 0; }
 .a-hero-inner { position: relative; max-width: 1100px; margin: 0 auto; z-index: 1; }
 .a-hero h1 { font-size: 28px; font-weight: 700; margin-bottom: 6px; }
 .a-hero p { color: #dcc3e2; font-size: 14px; }
-.a-content { max-width: 1100px; margin: -56px auto 0; padding: 0 40px 48px; position: relative; z-index: 2; }
+.a-content { max-width: 1100px; margin: 32px auto 0; padding: 0 40px 48px; position: relative; z-index: 2; }
 
 @media (max-width: 700px) {
   .t-sidebar { width: 72px; padding: 24px 10px; }
@@ -217,8 +217,8 @@ h1, h2, h3, h4, p { margin: 0; }
   .user-info { display: none; }
   .a-navbar { padding: 12px 16px; }
   .pill { display: none; }
-  .a-hero { padding: 32px 16px 80px; }
-  .a-content { padding: 0 16px 32px; }
+  .a-hero { padding: 28px 16px 28px; }
+  .a-content { margin-top: 20px; padding: 0 16px 32px; }
 }
 
 /* =====================================================
@@ -241,4 +241,46 @@ h1, h2, h3, h4, p { margin: 0; }
 
 @media (max-width: 700px) {
   .district-map { height: 420px; }
+}
+
+/* =====================================================
+   MAP HEADER BUTTON + SCHOOL MARKERS
+   ===================================================== */
+.map-card-head { flex-wrap: wrap; }
+.map-title p { margin-top: 2px; font-size: 13px; color: var(--muted); }
+
+.map-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 18px; border-radius: 999px; font-size: 14px; font-weight: 600;
+  border: 1.5px solid var(--purple); background: var(--white); color: var(--purple);
+  transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+}
+.map-btn:hover { background: var(--orchid-soft); }
+.map-btn.active { background: var(--purple); color: #fff; box-shadow: 0 6px 16px rgba(128, 51, 133, 0.28); }
+.map-btn.active:hover { background: var(--purple-dark); }
+.map-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+
+.map-note { padding: 10px 20px; font-size: 13px; color: var(--muted); background: var(--orchid-soft); border-bottom: 1px solid var(--line); }
+.map-note.error-text { color: var(--danger); background: var(--danger-soft); }
+
+/* school pin: pops in when it appears */
+.school-pin { background: none; border: none; }
+.school-pin svg {
+  display: block; transform-origin: 50% 100%;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+  animation: pin-pop 0.4s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+@keyframes pin-pop {
+  0%   { transform: scale(0) translateY(-14px); opacity: 0; }
+  100% { transform: scale(1) translateY(0);     opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .school-pin svg { animation: none; } }
+
+.leaflet-container { font-family: inherit; }
+.school-popup strong { display: block; color: var(--plum); font-size: 14px; margin-bottom: 2px; }
+.school-popup span { color: var(--muted); font-size: 12px; }
+
+@media (max-width: 700px) {
+  .map-card-head { flex-direction: column; align-items: stretch; }
+  .map-btn { justify-content: center; width: 100%; }
 }

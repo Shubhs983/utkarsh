@@ -29,3 +29,4 @@ API routes (server/routes):
   POST /api/login        login.js
   GET  /api/me           me.js
   GET  /api/admin/map    adminMap.js   (admin only)
+  GET  /api/admin/schools adminSchools.js (admin only - only that admin's schools)
