@@ -20,6 +20,7 @@ MongoDB database "utkarsh" collections:
   teachers         -> used by Teacher login
   administrators   -> used by Administration login (each admin has a district + map centre)
   schools          -> schools, each linked to one administrator through the "admin" field
+  school_metrics   -> current supply quantities of each school (one document per school)
 
 Demo logins (created automatically on first run):
   Teacher Login         ->  teacher1 / teacher123
@@ -30,3 +31,4 @@ API routes (server/routes):
   GET  /api/me           me.js
   GET  /api/admin/map    adminMap.js   (admin only)
   GET  /api/admin/schools adminSchools.js (admin only - only that admin's schools)
+  GET  /api/admin/school-supply adminSchoolSupply.js (admin only - schools with supply status)

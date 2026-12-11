@@ -10,9 +10,11 @@ function AdminDashboard({ user, onLogout }) {
   const [mapInfo, setMapInfo] = useState(null); // { district, state, center, zoom, boundary }
   const [error, setError] = useState('');
 
-  const [schools, setSchools] = useState(null);        // null = not loaded yet
-  const [showSchools, setShowSchools] = useState(false); // are the markers visible?
-  const [loadingSchools, setLoadingSchools] = useState(false);
+  // Which markers are on the map? 'none' | 'all' (grey) | 'supply' (coloured)
+  const [mode, setMode] = useState('none');
+  const [schools, setSchools] = useState(null);   // data for the grey markers
+  const [supply, setSupply] = useState(null);     // data for the coloured markers: { totalItems, schools }
+  const [loadingMode, setLoadingMode] = useState(null); // which button is loading right now
   const [schoolsError, setSchoolsError] = useState('');
 
   // Ask the backend which district this admin manages (runs once when the dashboard opens)
@@ -24,41 +26,56 @@ function AdminDashboard({ user, onLogout }) {
       .catch(() => setError('Could not load the district map.'));
   }, []);
 
-  // Button: show / hide the school markers
-  async function handleToggleSchools() {
-    if (showSchools) {          // already visible -> hide
-      setShowSchools(false);
+  // Called when one of the two map buttons is clicked
+  async function handleMode(newMode) {
+    // clicking the button that is already on -> hide all markers
+    if (mode === newMode) {
+      setMode('none');
       return;
     }
-    if (schools) {              // already downloaded earlier -> just show again
-      setShowSchools(true);
+    // grey markers were downloaded before -> just show them again
+    // (supply data is downloaded again every time, so it is always up to date)
+    if (newMode === 'all' && schools) {
+      setMode('all');
       return;
     }
 
-    // first click: download this admin's schools from the backend
-    setLoadingSchools(true);
+    setLoadingMode(newMode);
     setSchoolsError('');
     try {
       const token = localStorage.getItem('token');
-      const res = await fetch('/api/admin/schools', {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      const url = newMode === 'all' ? '/api/admin/schools' : '/api/admin/school-supply';
+      const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
       if (!res.ok) throw new Error('failed');
       const data = await res.json();
-      setSchools(data);
-      setShowSchools(true);
+
+      if (newMode === 'all') setSchools(data);
+      else setSupply(data);
+      setMode(newMode);
     } catch (err) {
       setSchoolsError('Could not load schools. Please try again.');
     }
-    setLoadingSchools(false);
+    setLoadingMode(null);
   }
 
-  const count = schools ? schools.length : 0;
-  const buttonText = loadingSchools
-    ? 'Loading schools...'
-    : showSchools
-    ? 'Hide schools'
-    : 'Show schools';
+  // The markers to draw, depending on the button that is on
+  const markers = mode === 'all' ? schools || [] : mode === 'supply' && supply ? supply.schools : [];
+  const totalItems = supply ? supply.totalItems : 0;
+
+  // Small summary line under the map title
+  let summary = '';
+  if (mode === 'all' && schools) {
+    summary = ` · ${schools.length} government ${schools.length === 1 ? 'school' : 'schools'}`;
+  } else if (mode === 'supply' && supply) {
+    const countOf = (status) => supply.schools.filter((s) => s.status === status).length;
+    const parts = [
+      `${countOf('critical')} critical`,
+      `${countOf('low')} low`,
+      `${countOf('good')} well supplied`
+    ];
+    if (countOf('nodata') > 0) parts.push(`${countOf('nodata')} no data`);
+    summary = ` · ${supply.schools.length} schools: ${parts.join(', ')}`;
+  }
 
   return (
     <div className="a-layout">
@@ -90,33 +107,43 @@ function AdminDashboard({ user, onLogout }) {
           <div className="map-card-head">
             <div className="map-title">
               <h4>District map</h4>
-              {mapInfo && (
-                <p>
-                  {mapInfo.district}
-                  {showSchools && schools
-                    ? ` · ${count} government ${count === 1 ? 'school' : 'schools'}`
-                    : ''}
-                </p>
-              )}
+              {mapInfo && <p>{mapInfo.district}{summary}</p>}
             </div>
 
             {mapInfo && (
-              <button
-                className={showSchools ? 'map-btn active' : 'map-btn'}
-                onClick={handleToggleSchools}
-                disabled={loadingSchools}
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" />
-                  <circle cx="12" cy="9.5" r="2.5" />
-                </svg>
-                {buttonText}
-              </button>
+              <div className="map-actions">
+                {/* Button 1: grey markers for all government schools */}
+                <button
+                  className={mode === 'all' ? 'map-btn active' : 'map-btn'}
+                  onClick={() => handleMode('all')}
+                  disabled={loadingMode !== null}
+                  aria-pressed={mode === 'all'}
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" />
+                    <circle cx="12" cy="9.5" r="2.5" />
+                  </svg>
+                  {loadingMode === 'all' ? 'Loading...' : 'Government schools'}
+                </button>
+
+                {/* Button 2: coloured markers based on supplies */}
+                <button
+                  className={mode === 'supply' ? 'map-btn active' : 'map-btn'}
+                  onClick={() => handleMode('supply')}
+                  disabled={loadingMode !== null}
+                  aria-pressed={mode === 'supply'}
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M5 20V11M12 20V4M19 20v-6" />
+                  </svg>
+                  {loadingMode === 'supply' ? 'Loading...' : 'Supply status'}
+                </button>
+              </div>
             )}
           </div>
 
           {schoolsError && <p className="map-note error-text">{schoolsError}</p>}
-          {showSchools && schools && schools.length === 0 && (
+          {mode !== 'none' && markers.length === 0 && (
             <p className="map-note">No schools found for this admin yet.</p>
           )}
 
@@ -128,8 +155,9 @@ function AdminDashboard({ user, onLogout }) {
               center={mapInfo.center}
               zoom={mapInfo.zoom}
               boundary={mapInfo.boundary}
-              schools={schools || []}
-              showSchools={showSchools}
+              mode={mode}
+              markers={markers}
+              totalItems={totalItems}
             />
           )}
         </div>

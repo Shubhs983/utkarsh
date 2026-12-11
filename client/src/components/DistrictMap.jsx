@@ -24,7 +24,6 @@ const boundaryStyle = {
 };
 
 // Builds a map-pin marker in any colour (drawn as SVG, so no image files are needed).
-// We will reuse this later to show schools in different colours.
 function makePinIcon(color) {
   return L.divIcon({
     className: 'school-pin',
@@ -40,35 +39,96 @@ function makePinIcon(color) {
   });
 }
 
-const greyPin = makePinIcon('#6b7280'); // grey = a government school
+// Colour and wording for each supply status (the status itself is worked out by the backend)
+const STATUS = {
+  good:     { color: '#2e9e5b', label: 'Well supplied' },
+  low:      { color: '#f59e0b', label: 'Low on some items' },
+  critical: { color: '#dc2626', label: 'Critical shortage' },
+  nodata:   { color: '#9ca3af', label: 'No supply data' }
+};
 
-// Shows the map centred on the given point, with the district boundary and (optionally) school markers.
-function DistrictMap({ center, zoom, boundary, schools, showSchools }) {
+const greyPin = makePinIcon('#6b7280'); // "Government schools" button: every school is grey
+const statusPins = {};                  // "Supply status" button: colour depends on the status
+for (const [key, info] of Object.entries(STATUS)) {
+  statusPins[key] = makePinIcon(info.color);
+}
+
+// mode: 'none' (no markers) | 'all' (grey markers) | 'supply' (coloured markers)
+function DistrictMap({ center, zoom, boundary, mode, markers, totalItems }) {
+  const supplyMode = mode === 'supply';
+
   return (
-    <MapContainer center={center} zoom={zoom} scrollWheelZoom={true} className="district-map">
-      {/* OpenStreetMap's own tiles: free and no API key needed */}
-      <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-        url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-        maxZoom={19}
-      />
+    <div className="map-wrap">
+      <MapContainer center={center} zoom={zoom} scrollWheelZoom={true} className="district-map">
+        {/* OpenStreetMap's own tiles: free and no API key needed */}
+        <TileLayer
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+          url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+          maxZoom={19}
+        />
 
-      {boundary && <GeoJSON data={boundary} style={boundaryStyle} />}
-      {boundary && <FitToBoundary boundary={boundary} />}
+        {boundary && <GeoJSON data={boundary} style={boundaryStyle} />}
+        {boundary && <FitToBoundary boundary={boundary} />}
 
-      {/* One marker per school (only while the button is switched on) */}
-      {showSchools &&
-        schools.map((school) => (
-          <Marker key={school.id} position={[school.latitude, school.longitude]} icon={greyPin}>
-            <Popup>
-              <div className="school-popup">
-                <strong>{school.name}</strong>
-                <span>{school.district}, {school.state}</span>
-              </div>
-            </Popup>
-          </Marker>
-        ))}
-    </MapContainer>
+        {/* One marker per school */}
+        {mode !== 'none' &&
+          markers.map((school) => {
+            const status = STATUS[school.status] ? school.status : 'nodata';
+            return (
+              <Marker
+                key={`${mode}-${school.id}`}
+                position={[school.latitude, school.longitude]}
+                icon={supplyMode ? statusPins[status] : greyPin}
+              >
+                <Popup>
+                  <div className="school-popup">
+                    <strong>{school.name}</strong>
+                    <span>{school.district}, {school.state}</span>
+
+                    {supplyMode && (
+                      <>
+                        <span className={`status-chip ${status}`}>{STATUS[status].label}</span>
+                        {status !== 'nodata' && (
+                          <span>
+                            {school.shortageCount === 0
+                              ? 'All items meet the minimum'
+                              : `${school.shortageCount} of ${totalItems} items below minimum`}
+                          </span>
+                        )}
+                        {school.shortages && school.shortages.length > 0 && (
+                          <ul>
+                            {school.shortages.map((item) => (
+                              <li key={item.name}>
+                                {item.name}: {item.quantity} / {item.minQuantity} {item.unit}
+                              </li>
+                            ))}
+                            {school.shortageCount > school.shortages.length && (
+                              <li>+ {school.shortageCount - school.shortages.length} more</li>
+                            )}
+                          </ul>
+                        )}
+                      </>
+                    )}
+                  </div>
+                </Popup>
+              </Marker>
+            );
+          })}
+      </MapContainer>
+
+      {/* Colour guide - only needed for the coloured markers */}
+      {supplyMode && (
+        <div className="map-legend">
+          <h5>Supply status</h5>
+          {Object.entries(STATUS).map(([key, info]) => (
+            <div className="legend-row" key={key}>
+              <span className="legend-dot" style={{ background: info.color }} />
+              {info.label}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 
