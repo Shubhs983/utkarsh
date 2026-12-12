@@ -1,46 +1,77 @@
-// Works out a school's supply status by comparing what it has with the minimum quantities.
+// Works out supply status by comparing what a school has with the minimum quantities.
 //
-// RULE (for each of the 15 items: ratio = quantity the school has / minimum quantity):
-//   "good"     -> every item is at or above its minimum
-//   "low"      -> at least one item is below its minimum, but none is below half of it
-//   "critical" -> at least one item is below half of its minimum
+// RULE FOR ONE ITEM  (ratio = quantity the school has / minimum quantity)
+//   "ok"       -> quantity is at or above the minimum
+//   "low"      -> below the minimum, but not below half of it
+//   "critical" -> below half of the minimum (CRITICAL_BELOW)
+//
+// RULE FOR THE WHOLE SCHOOL (decided by its WORST item)
+//   "good"     -> every item is "ok"
+//   "low"      -> at least one item is "low", none is "critical"
+//   "critical" -> at least one item is "critical"
 //   "nodata"   -> the school has no document in school_metrics
 const { MIN_SUPPLIES, CRITICAL_BELOW } = require('../config/minSupplies');
 
 const TOTAL_ITEMS = Object.values(MIN_SUPPLIES).reduce((sum, items) => sum + items.length, 0);
 
-function evaluateSupply(metrics) {
-  if (!metrics) return { status: 'nodata', shortages: [] };
+// State of one item
+function itemState(quantity, minQuantity) {
+  if (quantity >= minQuantity) return 'ok';
+  return quantity / minQuantity < CRITICAL_BELOW ? 'critical' : 'low';
+}
 
-  const shortages = [];
-  let anyCritical = false;
+// Joins the minimum list (config file) with the school's quantities (database),
+// using each item's "key". Returns every item of every category with its state.
+function readCategories(metrics) {
+  return Object.entries(MIN_SUPPLIES).map(([category, items]) => {
+    const stock = (metrics && metrics.supplies && metrics.supplies[category]) || {};
 
-  for (const [category, items] of Object.entries(MIN_SUPPLIES)) {
-    const stock = (metrics.supplies && metrics.supplies[category]) || {};
+    return {
+      key: category,
+      label: category.charAt(0).toUpperCase() + category.slice(1),
+      items: items.map((item) => {
+        // a missing or invalid number counts as 0
+        const raw = Number(stock[item.key]);
+        const quantity = Number.isFinite(raw) && raw > 0 ? raw : 0;
 
-    for (const item of items) {
-      // a missing or invalid number counts as 0
-      const raw = Number(stock[item.key]);
-      const quantity = Number.isFinite(raw) && raw > 0 ? raw : 0;
-
-      if (quantity < item.minQuantity) {
-        const ratio = quantity / item.minQuantity;
-        if (ratio < CRITICAL_BELOW) anyCritical = true;
-        shortages.push({
+        return {
+          key: item.key,
           name: item.name,
           unit: item.unit,
           quantity,
           minQuantity: item.minQuantity,
-          ratio
-        });
-      }
-    }
-  }
+          percent: Math.floor((quantity / item.minQuantity) * 100),
+          state: itemState(quantity, item.minQuantity)
+        };
+      })
+    };
+  });
+}
 
-  shortages.sort((a, b) => a.ratio - b.ratio); // the worst shortage first
+// Status of the whole school + its list of shortages (worst first)
+function evaluateSupply(metrics) {
+  if (!metrics) return { status: 'nodata', shortages: [] };
 
+  const shortages = readCategories(metrics)
+    .flatMap((category) => category.items)
+    .filter((item) => item.state !== 'ok')
+    .sort((a, b) => a.quantity / a.minQuantity - b.quantity / b.minQuantity);
+
+  const anyCritical = shortages.some((item) => item.state === 'critical');
   const status = shortages.length === 0 ? 'good' : anyCritical ? 'critical' : 'low';
   return { status, shortages };
 }
 
-module.exports = { evaluateSupply, TOTAL_ITEMS };
+// Everything the details table needs for one school
+function buildSupplyDetails(metrics) {
+  const { status, shortages } = evaluateSupply(metrics);
+  return {
+    hasData: Boolean(metrics),
+    status,
+    shortageCount: shortages.length,
+    totalItems: TOTAL_ITEMS,
+    categories: metrics ? readCategories(metrics) : []
+  };
+}
+
+module.exports = { evaluateSupply, buildSupplyDetails, TOTAL_ITEMS };

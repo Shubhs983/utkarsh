@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import LogoMark, { SunriseIcon } from './Logo.jsx';
+import LogoMark, { SunriseIcon } from '../components/Logo.jsx';
 
 function Login({ onLogin }) {
   const [role, setRole] = useState('teacher'); // 'teacher' or 'administration'

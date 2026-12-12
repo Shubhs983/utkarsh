@@ -1,4 +1,4 @@
-import LogoMark from './Logo.jsx';
+import LogoMark from '../components/Logo.jsx';
 
 // Teacher dashboard - TEMPLATE 1: dark sidebar + top bar + content area.
 // Content is intentionally empty. Add your sections inside the "t-content" area later.

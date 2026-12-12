@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
-import Login from './components/Login.jsx';
-import TeacherDashboard from './components/TeacherDashboard.jsx';
-import AdminDashboard from './components/AdminDashboard.jsx';
+import Login from './pages/Login.jsx';
+import TeacherDashboard from './pages/TeacherDashboard.jsx';
+import AdminDashboard from './pages/AdminDashboard.jsx';
 
 function App() {
   const [user, setUser] = useState(null);        // who is logged in (null = nobody)

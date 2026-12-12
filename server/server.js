@@ -10,16 +10,18 @@ const meRoute = require('./routes/me');
 const adminMapRoute = require('./routes/adminMap');
 const adminSchoolsRoute = require('./routes/adminSchools');
 const adminSchoolSupplyRoute = require('./routes/adminSchoolSupply');
+const adminSchoolDetailRoute = require('./routes/adminSchoolDetail');
 
 const app = express();
 app.use(express.json());
 
 // ---------- API ROUTES ----------
-app.use('/api/login', loginRoute);                         // POST /api/login
-app.use('/api/me', meRoute);                               // GET  /api/me
-app.use('/api/admin/map', adminMapRoute);                  // GET  /api/admin/map
-app.use('/api/admin/schools', adminSchoolsRoute);          // GET  /api/admin/schools
-app.use('/api/admin/school-supply', adminSchoolSupplyRoute); // GET  /api/admin/school-supply
+app.use('/api/login', loginRoute);                            // POST /api/login
+app.use('/api/me', meRoute);                                  // GET  /api/me
+app.use('/api/admin/map', adminMapRoute);                     // GET  /api/admin/map
+app.use('/api/admin/schools', adminSchoolsRoute);             // GET  /api/admin/schools
+app.use('/api/admin/school-supply', adminSchoolSupplyRoute);  // GET  /api/admin/school-supply
+app.use('/api/admin/school-detail', adminSchoolDetailRoute);  // GET  /api/admin/school-detail/:id
 
 // ---------- START ----------
 mongoose

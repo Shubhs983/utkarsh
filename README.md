@@ -32,3 +32,4 @@ API routes (server/routes):
   GET  /api/admin/map    adminMap.js   (admin only)
   GET  /api/admin/schools adminSchools.js (admin only - only that admin's schools)
   GET  /api/admin/school-supply adminSchoolSupply.js (admin only - schools with supply status)
+  GET  /api/admin/school-detail/:id adminSchoolDetail.js (admin only - full supply table of one school)
