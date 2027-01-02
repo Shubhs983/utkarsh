@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react';
 import LogoMark from '../components/Logo.jsx';
 import DistrictMap from '../components/admin/DistrictMap.jsx';
 import SchoolPanel from '../components/admin/SchoolPanel.jsx';
-import NGOVerification from '../components/admin/NGOVerification.jsx';
+// import NGOVerification from '../components/admin/NGOVerification/NGOVerification.jsx';
 import { authHeaders } from '../utils/api.js';
 
 function AdminDashboard({ user, onLogout }) {
